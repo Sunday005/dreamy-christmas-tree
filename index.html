@@ -184,6 +184,13 @@
     font-size: 12px; color: var(--muted); margin-bottom: 5px;
   }
   .orn-item textarea { min-height: 50px; background: #fff; }
+  .orn-photo { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .thumb {
+    width: 36px; height: 36px; border-radius: 7px; border: 1px solid var(--line);
+    background: #F1F3F7 center/cover no-repeat; flex-shrink: 0;
+  }
+  .thumb.empty { display: none; }
+  .muted { font-size: 11px; color: var(--muted); }
   .btn-link {
     border: none; background: none; color: var(--muted); font: inherit; font-size: 12px;
     cursor: pointer; padding: 2px 6px; border-radius: 4px;
@@ -199,21 +206,35 @@
 
   /* 底部主操作栏 */
   .foot {
-    padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+    padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 10px);
     background: var(--card); border-top: 1px solid var(--line);
-    display: flex; gap: 10px; flex-shrink: 0;
+    flex-shrink: 0; max-width: 100%; min-width: 0;
+  }
+  .foot-row { display: flex; gap: 8px; width: 100%; min-width: 0; }
+  .foot-tip {
+    font-size: 11px; color: var(--muted); margin-top: 6px; text-align: center;
+    line-height: 1.4; word-break: break-word;
   }
   .btn {
-    height: 40px; padding: 0 14px; border-radius: 10px;
+    height: 40px; padding: 0 12px; border-radius: 10px;
     border: 1px solid var(--line); background: #fff; color: var(--ink);
     font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    white-space: nowrap;
   }
   .btn:hover { background: #F8FAFC; }
+  .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 7px; }
+  .btn-secondary { flex: 0.9; background: #F8FAFC; border-color: #CBD5E1; color: var(--ink); font-weight: 600; }
+  .btn-secondary:hover { background: #EEF2FF; border-color: #93C5FD; color: var(--accent); }
   .btn-primary {
-    flex: 1; background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
+    flex: 1.25; background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
   }
   .btn-primary:hover { background: #1E4BE6; }
+  .warn-box {
+    margin-bottom: 10px; padding: 8px 10px; border-radius: 8px;
+    background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E;
+    font-size: 11.5px; line-height: 1.5; text-align: left;
+  }
 
   /* 分享成功弹窗 */
   .modal-mask {
@@ -273,7 +294,10 @@
     .theme { min-width: 0; }
     .card { display: none; margin-bottom: 0; }
     .card.m-show { display: block; }
+    .foot { padding: 9px 10px calc(env(safe-area-inset-bottom, 0px) + 9px); }
     .foot .btn-replay-desk { display: none; }
+    .foot .btn { font-size: 12px; padding: 0 8px; height: 38px; min-width: 0; }
+    .foot-tip { font-size: 10.5px; margin-top: 5px; }
   }
   @media (min-width: 861px) {
     .m-stage-float { display: none; }
@@ -301,7 +325,7 @@
       <button type="button" class="m-tab active" data-tab="style">选款式</button>
       <button type="button" class="m-tab" data-tab="card">礼盒贺卡</button>
       <button type="button" class="m-tab" data-tab="ring">环绕语</button>
-      <button type="button" class="m-tab" data-tab="orn">悄悄话</button>
+      <button type="button" class="m-tab" data-tab="orn">挂件照片</button>
     </nav>
 
     <div class="scroll">
@@ -345,8 +369,12 @@
     </div>
 
     <div class="foot">
-      <button type="button" class="btn btn-replay-desk" id="btnReplayDesk">重播入场</button>
-      <button type="button" class="btn btn-primary" id="btnShare">✨ 一键生成分享链接</button>
+      <div class="foot-row">
+        <button type="button" class="btn btn-replay-desk" id="btnReplayDesk">重播</button>
+        <button type="button" class="btn btn-secondary" id="btnExportHtml">导出 HTML</button>
+        <button type="button" class="btn btn-primary" id="btnShare">导出链接 (iOS 推荐)</button>
+      </div>
+      <div class="foot-tip" id="footTip">含照片请点「导出 HTML」在浏览器打开；纯文字可点「导出链接」</div>
     </div>
   </aside>
 
@@ -370,6 +398,7 @@
   <div class="modal">
     <h3 id="shareTitle">专属链接已复制 🎄</h3>
     <p id="shareSub">直接粘贴到微信、QQ 或朋友圈发送，<br>对方点开就能看到你的专属圣诞树和祝福！</p>
+    <div class="warn-box" id="sharePhotoWarn" style="display:none;"></div>
     <textarea class="url-box" id="shareUrlBox" readonly></textarea>
     <div class="modal-btns">
       <button type="button" class="btn" id="btnCopyAgain">复制链接</button>
@@ -383,6 +412,7 @@
 
 <script src="core/audio.js" charset="utf-8"></script>
 <script src="core/runtime.js" charset="utf-8"></script>
+<script src="core/exporter.js" charset="utf-8"></script>
 <script src="core/share.js" charset="utf-8"></script>
 <script src="themes/theme01_snowglobe.js" charset="utf-8"></script>
 <script src="themes/theme02_cloud.js" charset="utf-8"></script>
@@ -437,7 +467,10 @@
   if (!cfg || typeof cfg !== 'object') cfg = JSON.parse(JSON.stringify(DEFAULT));
   cfg.ring = cfg.ring || JSON.parse(JSON.stringify(DEFAULT.ring));
   if (!Array.isArray(cfg.ornaments) || !cfg.ornaments.length) cfg.ornaments = JSON.parse(JSON.stringify(DEFAULT.ornaments));
-  cfg.ornaments = cfg.ornaments.slice(0, 6).map(function (o) { return { text: (o && o.text) || '', photo: '' }; });
+  cfg.ornaments = cfg.ornaments.slice(0, 6).map(function (o) { return { text: (o && o.text) || '', photo: (o && o.photo) || '' }; });
+
+  function fmtSize(b) { return b > 1048576 ? (b / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function hasPhotos() { return cfg.ornaments.some(function (o) { return !!(o && o.photo); }); }
 
   var saveTimer = 0;
   function persist() {
@@ -446,9 +479,17 @@
       try { localStorage.setItem(STORE, JSON.stringify(cfg)); } catch (e) {}
     }, 300);
   }
+  function updateExportHint() {
+    if (!XS.exporter) return;
+    try {
+      var sz = XS.exporter.size(cfg);
+      $('btnExportHtml').textContent = '导出 HTML · ' + fmtSize(sz);
+    } catch (e) {}
+  }
   function changed() {
     if (previewInst) previewInst.setConfig(cfg);
     persist();
+    updateExportHint();
   }
 
   /* ---------- 预览画框自适应（桌面） ---------- */
@@ -519,6 +560,7 @@
         renderThemes();
         mountPreview();
         persist();
+        updateExportHint();
       });
       box.appendChild(b);
     });
@@ -548,14 +590,39 @@
     changed();
   });
 
-  /* ---------- 悄悄话挂件 ---------- */
+  /* ---------- 悄悄话挂件（支持本地照片自动压缩） ---------- */
+  function compressImage(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var maxSide = 720, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        var k = Math.min(1, maxSide / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * k));
+        c.height = Math.max(1, Math.round(h * k));
+        var g = c.getContext('2d');
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = function () { alert('图片读取失败，请换一张 JPG / PNG 图片'); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
   function renderOrn() {
     var list = $('ornList');
     list.innerHTML = '';
     cfg.ornaments.forEach(function (o, i) {
       var row = document.createElement('div');
       row.className = 'orn-item';
-      row.innerHTML = '<div class="orn-head"><span>挂件 ' + (i + 1) + '</span><button type="button" class="btn-link js-del">删除</button></div><textarea rows="2" maxlength="200" placeholder="点开树身挂件后显示的悄悄话"></textarea>';
+      row.innerHTML =
+        '<div class="orn-head"><span>挂件 ' + (i + 1) + '</span><button type="button" class="btn-link js-del">删除</button></div>' +
+        '<textarea rows="2" maxlength="200" placeholder="点开树身挂件后显示的悄悄话"></textarea>' +
+        '<div class="orn-photo"><div class="thumb"></div>' +
+        '<label class="btn btn-sm">上传照片<input type="file" accept="image/*" style="display:none"></label>' +
+        '<button type="button" class="btn btn-sm js-clr">清除</button><span class="muted js-info"></span></div>';
       var ta = row.querySelector('textarea');
       ta.value = o.text || '';
       ta.addEventListener('input', function () { o.text = ta.value; changed(); });
@@ -565,6 +632,24 @@
         if (cfg.ornaments.length <= 1) return;
         cfg.ornaments.splice(i, 1);
         renderOrn(); changed();
+      });
+      var thumb = row.querySelector('.thumb'), clr = row.querySelector('.js-clr'), info = row.querySelector('.js-info');
+      if (o.photo) {
+        thumb.style.backgroundImage = 'url("' + o.photo + '")';
+        info.textContent = '约 ' + fmtSize(Math.round(o.photo.length * 0.75));
+      } else {
+        thumb.className = 'thumb empty';
+        clr.style.display = 'none';
+        info.textContent = '可选，点开挂件显示（需导出 HTML）';
+      }
+      clr.addEventListener('click', function () { o.photo = ''; renderOrn(); changed(); });
+      var file = row.querySelector('input[type=file]');
+      file.addEventListener('change', function () {
+        var f = file.files && file.files[0];
+        if (!f) return;
+        info.textContent = '处理中…';
+        compressImage(f, function (data) { o.photo = data; renderOrn(); changed(); });
+        file.value = '';
       });
       list.appendChild(row);
     });
@@ -598,7 +683,17 @@
     enterDiy();
   });
 
-  /* ---------- 一键生成并复制分享链接 ---------- */
+  /* ---------- 导出 HTML 与导出链接 ---------- */
+  $('btnExportHtml').addEventListener('click', function () {
+    if (!XS.exporter) { alert('导出模块加载失败，请刷新页面重试'); return; }
+    try {
+      var name = XS.exporter.download(cfg);
+      $('footTip').textContent = '已导出：' + (name || XS.exporter.fileName(cfg)) + '（请用手机/电脑浏览器打开）';
+    } catch (e) {
+      alert('导出失败：' + e.message);
+    }
+  });
+
   var lastShareUrl = '';
   $('btnShare').addEventListener('click', function () {
     XS.share.buildUrl(cfg).then(function (url) {
@@ -606,10 +701,17 @@
       $('shareUrlBox').value = url;
       return XS.share.copyText(url);
     }).then(function (copied) {
-      $('shareTitle').textContent = copied ? '专属分享链接已复制 🎄' : '专属分享链接已生成 🎄';
+      $('shareTitle').textContent = copied ? '专属链接已复制 🎄' : '专属链接已生成 🎄';
       $('shareSub').innerHTML = (window.location.protocol === 'file:')
         ? '当前为本地预览，部署上线后将此链接发到微信/QQ，<br>对方点开即可全屏欣赏并听八音盒音乐！'
-        : '直接粘贴到微信、QQ 或朋友圈发送，<br>对方点开就能看到你的专属圣诞树和祝福！';
+        : '直接粘贴到微信、QQ 或朋友圈发送，<br>苹果和安卓点开都能全屏看圣诞树与音乐！';
+      var warnEl = $('sharePhotoWarn');
+      if (hasPhotos()) {
+        warnEl.style.display = 'block';
+        warnEl.textContent = '⚠️ 提示：网址链接无法携带本地照片，当前链接仅包含文字祝福与音乐；如需对方看到挂件照片，请使用「导出 HTML」并在浏览器中打开。';
+      } else {
+        warnEl.style.display = 'none';
+      }
       $('shareMask').classList.add('open');
     });
   });
@@ -634,6 +736,7 @@
   /* ---------- 启动路由：带 #x= 直接全屏观赏，否则进入 DIY ---------- */
   renderThemes();
   renderOrn();
+  updateExportHint();
 
   function route() {
     XS.share.parseHash(window.location.hash).then(function (sharedCfg) {
