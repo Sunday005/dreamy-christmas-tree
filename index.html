@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>梦幻圣诞树 · 在线 DIY 定制分享</title>
+<style>
+  :root {
+    --bg: #F5F6F8;
+    --card: #FFFFFF;
+    --line: #E6E8EE;
+    --ink: #1F2329;
+    --muted: #6B7280;
+    --accent: #2D5BFF;
+    --accent-soft: #EEF2FF;
+    --r: 12px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; height: 100dvh; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  /* ==================== 1. 全屏观赏模式 (#x=...) ==================== */
+  .viewer {
+    display: none;
+    position: fixed; inset: 0; width: 100%; height: 100dvh;
+    background: #050612; overflow: hidden; z-index: 20;
+  }
+  body.mode-view .viewer { display: block; }
+  body.mode-view .diy-app { display: none; }
+  .viewer-stage { position: absolute; inset: 0; }
+  .make-own-btn {
+    position: fixed;
+    left: 14px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+    z-index: 30;
+    height: 34px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.36);
+    background: rgba(255, 255, 255, .14);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    color: #fff; font-size: 12px; font-weight: 500; letter-spacing: .5px;
+    text-shadow: 0 1px 4px rgba(0,0,0,.45);
+    cursor: pointer; display: flex; align-items: center; gap: 5px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .8s ease, transform .2s ease, background .2s ease;
+  }
+  .make-own-btn.show { opacity: .9; pointer-events: auto; }
+  .make-own-btn:active { transform: scale(.95); }
+  .back-diy-btn {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    left: 14px;
+    z-index: 30;
+    height: 36px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.32);
+    background: rgba(16, 18, 36, .52);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    color: #fff; font-size: 12px; cursor: pointer;
+    display: none; align-items: center; gap: 4px;
+  }
+  .back-diy-btn.show { display: flex; }
+
+  /* ==================== 2. DIY 制作模式（电脑左右分栏 / 手机上下分栏） ==================== */
+  .diy-app { display: flex; height: 100dvh; overflow: hidden; }
+
+  /* 预览区（桌面居右，手机居上） */
+  .stage-wrap {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; position: relative; min-width: 0; background: var(--bg);
+    order: 2;
+  }
+  .stage-bar {
+    width: 100%; max-width: 420px; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--muted);
+  }
+  .stage-bar b { color: var(--ink); font-weight: 600; font-size: 13px; }
+  .stage-actions { display: flex; gap: 8px; }
+  .chip-btn {
+    height: 28px; padding: 0 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    font: inherit; font-size: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .chip-btn:hover { background: #F8FAFC; }
+  .phone {
+    position: relative; background: #0c0e18; border-radius: 28px; padding: 9px;
+    box-shadow: 0 20px 55px rgba(15,23,42,.18), 0 0 0 1px rgba(15,23,42,.08);
+    flex-shrink: 0;
+  }
+  .screen {
+    position: relative; width: 100%; height: 100%;
+    border-radius: 21px; overflow: hidden; background: #050612;
+  }
+
+  /* 编辑面板（桌面居左，手机居下） */
+  .panel {
+    width: 430px; flex-shrink: 0; display: flex; flex-direction: column;
+    background: var(--bg); border-right: 1px solid var(--line);
+    order: 1; min-height: 0;
+  }
+  .panel-head {
+    padding: 16px 20px 14px; background: var(--card); border-bottom: 1px solid var(--line);
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .panel-head h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  .panel-head span { font-size: 12px; color: var(--muted); }
+
+  /* 手机端分页签（桌面隐藏） */
+  .m-tabs {
+    display: none; background: var(--card); border-bottom: 1px solid var(--line);
+    padding: 0 10px; flex-shrink: 0;
+  }
+  .m-tab {
+    flex: 1; height: 40px; border: none; background: none; color: var(--muted);
+    font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; position: relative;
+  }
+  .m-tab.active { color: var(--accent); font-weight: 600; }
+  .m-tab.active:after {
+    content: ""; position: absolute; left: 22%; right: 22%; bottom: 0; height: 2.5px;
+    border-radius: 2px; background: var(--accent);
+  }
+
+  .scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 14px 15px; margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 600; margin: 0 0 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title small { font-weight: 400; font-size: 12px; color: var(--muted); }
+
+  /* 6 款风格网格 */
+  .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .theme {
+    border: 1px solid var(--line); border-radius: 10px; background: #fff;
+    padding: 7px 6px 8px; text-align: left; cursor: pointer; font: inherit;
+    transition: border-color .15s, background .15s;
+  }
+  .theme:hover { border-color: #C7D2FE; }
+  .theme.active { border-color: var(--accent); background: var(--accent-soft); }
+  .theme .sw { height: 26px; border-radius: 6px; margin-bottom: 6px; }
+  .theme .nm { font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+  .theme .tg { font-size: 11px; color: var(--muted); }
+
+  /* 表单控件 */
+  .field { margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  .field > label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  input[type=text], textarea {
+    width: 100%; border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; font: inherit; font-size: 13px; color: var(--ink);
+    background: #fff; outline: none; transition: border-color .15s;
+  }
+  input[type=text]:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 82px; line-height: 1.6; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; margin-bottom: 10px; }
+  .switch-row:last-child { margin-bottom: 0; }
+  .switch { position: relative; width: 38px; height: 22px; display: inline-block; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch i { position: absolute; inset: 0; background: #D1D5DB; border-radius: 99px; transition: .2s; cursor: pointer; }
+  .switch i:before {
+    content: ""; position: absolute; left: 2px; top: 2px; width: 18px; height: 18px;
+    border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.18);
+  }
+  .switch input:checked + i { background: var(--accent); }
+  .switch input:checked + i:before { transform: translateX(16px); }
+  .range-row { display: flex; align-items: center; gap: 10px; }
+  .range-row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .range-row output { font-size: 12px; color: var(--muted); min-width: 32px; text-align: right; }
+
+  /* 悄悄话挂件 */
+  .orn-item {
+    border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px;
+    margin-bottom: 8px; background: #FAFBFD;
+  }
+  .orn-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--muted); margin-bottom: 5px;
+  }
+  .orn-item textarea { min-height: 50px; background: #fff; }
+  .btn-link {
+    border: none; background: none; color: var(--muted); font: inherit; font-size: 12px;
+    cursor: pointer; padding: 2px 6px; border-radius: 4px;
+  }
+  .btn-link:hover { color: #DC2626; background: #FEE2E2; }
+  .btn-link:disabled { opacity: .35; cursor: not-allowed; }
+  .btn-add {
+    width: 100%; height: 34px; border: 1px dashed #CBD5E1; border-radius: 8px;
+    background: #fff; color: var(--ink); font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .btn-add:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-add:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* 底部主操作栏 */
+  .foot {
+    padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+    background: var(--card); border-top: 1px solid var(--line);
+    display: flex; gap: 10px; flex-shrink: 0;
+  }
+  .btn {
+    height: 40px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn:hover { background: #F8FAFC; }
+  .btn-primary {
+    flex: 1; background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
+  }
+  .btn-primary:hover { background: #1E4BE6; }
+
+  /* 分享成功弹窗 */
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(15, 23, 42, .48);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-mask.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 360px; background: #fff; border-radius: 16px;
+    padding: 20px 18px 18px; box-shadow: 0 24px 60px rgba(0,0,0,.25);
+  }
+  .modal h3 { margin: 0 0 6px; font-size: 16px; text-align: center; }
+  .modal p { margin: 0 0 12px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; }
+  .url-box {
+    width: 100%; height: 64px; font-size: 11px; color: #374151; background: #F8FAFC;
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: none;
+    word-break: break-all; margin-bottom: 12px; font-family: monospace;
+  }
+  .modal-btns { display: flex; gap: 8px; }
+  .modal-btns .btn { flex: 1; height: 38px; }
+
+  /* ==================== 3. 手机端自适应（<= 860px 上下布局） ==================== */
+  @media (max-width: 860px) {
+    html, body, .diy-app { width: 100%; max-width: 100vw; overflow-x: hidden; }
+    .diy-app { flex-direction: column; }
+    .stage-wrap {
+      order: 1; flex: none; width: 100%; height: 42dvh; min-height: 240px;
+      padding: 8px 12px 10px; background: #090b16;
+    }
+    .stage-bar { display: none; }
+    .phone {
+      padding: 0; border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,.45);
+      height: 100%; width: auto; aspect-ratio: 9 / 16; max-width: 100%;
+    }
+    .screen { border-radius: 16px; }
+    .m-stage-float {
+      position: absolute; right: 12px; bottom: 12px; z-index: 6;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .m-pill {
+      height: 30px; padding: 0 11px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.26);
+      background: rgba(15, 18, 36, .58); color: #fff; font-size: 12px;
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); cursor: pointer;
+    }
+    .panel {
+      order: 2; width: 100%; max-width: 100%; min-width: 0; flex: 1;
+      border-right: none; border-top: 1px solid var(--line);
+    }
+    .panel-head { display: none; }
+    .m-tabs { display: flex; width: 100%; padding: 0 4px; }
+    .m-tab { min-width: 0; padding: 0 4px; font-size: 13px; }
+    .scroll { padding: 12px 12px 16px; width: 100%; }
+    .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .theme { min-width: 0; }
+    .card { display: none; margin-bottom: 0; }
+    .card.m-show { display: block; }
+    .foot .btn-replay-desk { display: none; }
+  }
+  @media (min-width: 861px) {
+    .m-stage-float { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 全屏纯净观赏模式（打开分享链接时呈现） -->
+<div class="viewer" id="viewer">
+  <div class="viewer-stage" id="viewerStage"></div>
+  <button type="button" class="back-diy-btn" id="btnBackDiy">← 返回编辑</button>
+  <button type="button" class="make-own-btn" id="btnMakeOwn">✦ 我也要做一棵</button>
+</div>
+
+<!-- 在线 DIY 制作模式 -->
+<div class="diy-app" id="diyApp">
+  <aside class="panel">
+    <header class="panel-head">
+      <h1>梦幻圣诞树 · 在线 DIY</h1>
+      <span>免费定制 · 一键发微信</span>
+    </header>
+
+    <nav class="m-tabs" id="mTabs">
+      <button type="button" class="m-tab active" data-tab="style">选款式</button>
+      <button type="button" class="m-tab" data-tab="card">礼盒贺卡</button>
+      <button type="button" class="m-tab" data-tab="ring">环绕语</button>
+      <button type="button" class="m-tab" data-tab="orn">悄悄话</button>
+    </nav>
+
+    <div class="scroll">
+      <section class="card m-show" data-sec="style">
+        <h2 class="card-title">选择圣诞树风格<small id="themeTag">6 款限定皮肤</small></h2>
+        <div class="themes" id="themes"></div>
+      </section>
+
+      <section class="card" data-sec="card">
+        <h2 class="card-title">树下礼盒贺卡<small>点开礼盒查看</small></h2>
+        <div class="field"><label>贺卡标题</label><input id="f-title" type="text" maxlength="40" placeholder="例如：圣诞快乐"></div>
+        <div class="row2">
+          <div class="field"><label>收件人（To）</label><input id="f-to" type="text" maxlength="40" placeholder="TA 的名字"></div>
+          <div class="field"><label>送礼人（From）</label><input id="f-from" type="text" maxlength="40" placeholder="你的名字"></div>
+        </div>
+        <div class="field"><label>祝福正文（支持换行）</label><textarea id="f-message" maxlength="800" placeholder="写下想对 TA 说的话…"></textarea></div>
+        <div class="switch-row">
+          <span>默认开启八音盒圣诞音乐</span>
+          <label class="switch"><input id="f-music" type="checkbox"><i></i></label>
+        </div>
+      </section>
+
+      <section class="card" data-sec="ring">
+        <h2 class="card-title">3D 环绕流光祝福语</h2>
+        <div class="switch-row">
+          <span>开启环绕祝福语</span>
+          <label class="switch"><input id="f-ring-on" type="checkbox"><i></i></label>
+        </div>
+        <div class="field"><label>环绕短句（建议 25 字内）</label><input id="f-ring-text" type="text" maxlength="80" placeholder="Merry Christmas · 愿你岁岁常欢愉"></div>
+        <div class="field">
+          <label>公转速度</label>
+          <div class="range-row"><input id="f-ring-speed" type="range" min="0.3" max="2.2" step="0.1"><output id="o-ring-speed">1.0x</output></div>
+        </div>
+      </section>
+
+      <section class="card" data-sec="orn">
+        <h2 class="card-title">树身悄悄话挂件<small id="ornCount">3 / 6</small></h2>
+        <div id="ornList"></div>
+        <button type="button" class="btn-add" id="ornAdd">+ 新增一个悄悄话挂件</button>
+      </section>
+    </div>
+
+    <div class="foot">
+      <button type="button" class="btn btn-replay-desk" id="btnReplayDesk">重播入场</button>
+      <button type="button" class="btn btn-primary" id="btnShare">✨ 一键生成分享链接</button>
+    </div>
+  </aside>
+
+  <main class="stage-wrap" id="stageWrap">
+    <div class="stage-bar">
+      <span>实时预览 · <b id="themeName">04 极光星尘</b></span>
+      <div class="stage-actions">
+        <button type="button" class="chip-btn" id="btnFullDesk">全屏观赏</button>
+      </div>
+    </div>
+    <div class="phone" id="phone"><div class="screen" id="screen"></div></div>
+    <div class="m-stage-float">
+      <button type="button" class="m-pill" id="btnReplayMob">↻ 重播</button>
+      <button type="button" class="m-pill" id="btnFullMob">⛶ 全屏</button>
+    </div>
+  </main>
+</div>
+
+<!-- 分享链接弹窗 -->
+<div class="modal-mask" id="shareMask">
+  <div class="modal">
+    <h3 id="shareTitle">专属链接已复制 🎄</h3>
+    <p id="shareSub">直接粘贴到微信、QQ 或朋友圈发送，<br>对方点开就能看到你的专属圣诞树和祝福！</p>
+    <textarea class="url-box" id="shareUrlBox" readonly></textarea>
+    <div class="modal-btns">
+      <button type="button" class="btn" id="btnCopyAgain">复制链接</button>
+      <button type="button" class="btn btn-primary" id="btnPreviewShared">打开看看</button>
+    </div>
+    <div style="text-align:center;margin-top:8px;">
+      <button type="button" class="btn-link" id="btnCloseShare">继续修改</button>
+    </div>
+  </div>
+</div>
+
+<script src="core/audio.js" charset="utf-8"></script>
+<script src="core/runtime.js" charset="utf-8"></script>
+<script src="core/share.js" charset="utf-8"></script>
+<script src="themes/theme01_snowglobe.js" charset="utf-8"></script>
+<script src="themes/theme02_cloud.js" charset="utf-8"></script>
+<script src="themes/theme03_candle.js" charset="utf-8"></script>
+<script src="themes/theme04_aurora.js" charset="utf-8"></script>
+<script src="themes/theme05_frost.js" charset="utf-8"></script>
+<script src="themes/theme06_starorbit.js" charset="utf-8"></script>
+<script>
+(function () {
+  'use strict';
+  var XS = window.XmasStudio || {};
+  var STORE = 'xmas-diy-draft-v1';
+  var THEMES = [
+    { id: 'theme01', fn: 'createTheme01', no: '01', name: '水晶雪球', tag: '萌系梦幻', sw: 'linear-gradient(160deg,#cbb8f0,#f6c7da 70%,#fbe3d2)' },
+    { id: 'theme02', fn: 'createTheme02', no: '02', name: '悬浮云朵', tag: '萌系梦幻', sw: 'linear-gradient(160deg,#b9a8ec,#f2c4dc 60%,#ffd9c7)' },
+    { id: 'theme03', fn: 'createTheme03', no: '03', name: '暖冬烛光', tag: '萌系梦幻', sw: 'linear-gradient(160deg,#1d2350,#3b3470 60%,#c79a5e)' },
+    { id: 'theme04', fn: 'createTheme04', no: '04', name: '极光星尘', tag: '空灵粒子', sw: 'linear-gradient(150deg,#03141c,#14b88a 52%,#ff48a6 115%)' },
+    { id: 'theme05', fn: 'createTheme05', no: '05', name: '雾凇冰羽', tag: '空灵粒子', sw: 'linear-gradient(150deg,#050e28,#2258a8 52%,#ffab4c 115%)' },
+    { id: 'theme06', fn: 'createTheme06', no: '06', name: '星轨祈愿', tag: '空灵粒子', sw: 'linear-gradient(150deg,#120422,#6e1e5a 50%,#ffcc58 115%)' }
+  ];
+  var DEFAULT = {
+    themeId: 'theme04',
+    title: '圣诞快乐',
+    to: '亲爱的你',
+    from: '一直在你身边的我',
+    message: '愿今年的第一场雪，\n落在你最温柔的眉梢；\n愿所有的星光与好运，\n都悄悄奔向你。\n\n圣诞快乐，岁岁欢愉。',
+    music: true,
+    ring: { enabled: true, text: 'Merry Christmas · 愿你岁岁常欢愉', speed: 1 },
+    ornaments: [
+      { text: '今年最幸运的事，就是遇见你。', photo: '' },
+      { text: '你笑起来的样子，比星星还亮。', photo: '' },
+      { text: '新的一年，也请多多指教呀。', photo: '' }
+    ]
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function findTheme(id) {
+    for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i];
+    return THEMES[3];
+  }
+
+  var audio = XS.createAudio();
+  var runtime = XS.createRuntime();
+  var previewInst = null;
+  var viewerInst = null;
+  var makeOwnTimer = 0;
+  var isLocalPreview = false;
+
+  /* ---------- 读取草稿 ---------- */
+  var cfg;
+  try { cfg = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { cfg = null; }
+  if (!cfg || typeof cfg !== 'object') cfg = JSON.parse(JSON.stringify(DEFAULT));
+  cfg.ring = cfg.ring || JSON.parse(JSON.stringify(DEFAULT.ring));
+  if (!Array.isArray(cfg.ornaments) || !cfg.ornaments.length) cfg.ornaments = JSON.parse(JSON.stringify(DEFAULT.ornaments));
+  cfg.ornaments = cfg.ornaments.slice(0, 6).map(function (o) { return { text: (o && o.text) || '', photo: '' }; });
+
+  var saveTimer = 0;
+  function persist() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try { localStorage.setItem(STORE, JSON.stringify(cfg)); } catch (e) {}
+    }, 300);
+  }
+  function changed() {
+    if (previewInst) previewInst.setConfig(cfg);
+    persist();
+  }
+
+  /* ---------- 预览画框自适应（桌面） ---------- */
+  function fitPhone() {
+    var ph = $('phone');
+    if (window.innerWidth <= 860) { ph.style.width = ''; ph.style.height = ''; return; }
+    var st = $('stageWrap');
+    var availH = st.clientHeight - 84, availW = st.clientWidth - 48;
+    var h = Math.min(availH, 860), w = h * 9 / 16;
+    if (w > availW) { w = availW; h = w * 16 / 9; }
+    h = Math.max(320, h); w = h * 9 / 16;
+    ph.style.width = Math.round(w) + 'px';
+    ph.style.height = Math.round(h) + 'px';
+  }
+  window.addEventListener('resize', fitPhone);
+
+  function mountPreview() {
+    if (previewInst) { previewInst.destroy(); previewInst = null; }
+    var th = findTheme(cfg.themeId);
+    var fn = XS[th.fn];
+    if (typeof fn !== 'function') return;
+    $('themeName').textContent = th.no + ' ' + th.name;
+    previewInst = runtime.mount($('screen'), fn(), cfg, audio, {});
+  }
+
+  function enterViewer(viewCfg, fromDiy) {
+    isLocalPreview = !!fromDiy;
+    if (previewInst) { previewInst.destroy(); previewInst = null; }
+    if (viewerInst) { viewerInst.destroy(); viewerInst = null; }
+    if (audio && audio.isPlaying()) audio.stop();
+    document.body.classList.add('mode-view');
+    $('btnBackDiy').classList.toggle('show', isLocalPreview);
+    var makeBtn = $('btnMakeOwn');
+    makeBtn.classList.remove('show');
+    clearTimeout(makeOwnTimer);
+
+    var th = findTheme(viewCfg.themeId);
+    document.title = (viewCfg.to ? viewCfg.to + ' 的' : '') + '专属圣诞树 · ' + th.name;
+    var themeObj = XS[th.fn]();
+    viewerInst = runtime.mount($('viewerStage'), themeObj, viewCfg, audio, { standalone: true });
+    if (!isLocalPreview) {
+      makeOwnTimer = setTimeout(function () { makeBtn.classList.add('show'); }, Math.round((themeObj.introDuration || 3.2) * 1000 + 600));
+    }
+  }
+
+  function enterDiy() {
+    clearTimeout(makeOwnTimer);
+    if (viewerInst) { viewerInst.destroy(); viewerInst = null; }
+    if (audio && audio.isPlaying()) audio.stop();
+    document.body.classList.remove('mode-view');
+    document.title = '梦幻圣诞树 · 在线 DIY 定制分享';
+    fitPhone();
+    mountPreview();
+  }
+
+  /* ---------- 风格选择 ---------- */
+  function renderThemes() {
+    var box = $('themes');
+    box.innerHTML = '';
+    THEMES.forEach(function (th) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'theme' + (th.id === cfg.themeId ? ' active' : '');
+      b.innerHTML = '<div class="sw" style="background:' + th.sw + '"></div><div class="nm">' + th.no + ' ' + th.name + '</div><div class="tg">' + th.tag + '</div>';
+      b.addEventListener('click', function () {
+        if (cfg.themeId === th.id) return;
+        cfg.themeId = th.id;
+        renderThemes();
+        mountPreview();
+        persist();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------- 表单绑定 ---------- */
+  function bindText(id, get, set) {
+    var el = $(id);
+    el.value = get();
+    el.addEventListener('input', function () { set(el.value); changed(); });
+  }
+  bindText('f-title', function () { return cfg.title || ''; }, function (v) { cfg.title = v; });
+  bindText('f-to', function () { return cfg.to || ''; }, function (v) { cfg.to = v; });
+  bindText('f-from', function () { return cfg.from || ''; }, function (v) { cfg.from = v; });
+  bindText('f-message', function () { return cfg.message || ''; }, function (v) { cfg.message = v; });
+  bindText('f-ring-text', function () { return cfg.ring.text || ''; }, function (v) { cfg.ring.text = v; });
+  $('f-music').checked = cfg.music !== false;
+  $('f-music').addEventListener('change', function () { cfg.music = this.checked; changed(); });
+  $('f-ring-on').checked = cfg.ring.enabled !== false;
+  $('f-ring-on').addEventListener('change', function () { cfg.ring.enabled = this.checked; changed(); });
+  var sp = $('f-ring-speed');
+  sp.value = cfg.ring.speed == null ? 1 : cfg.ring.speed;
+  $('o-ring-speed').textContent = (+sp.value).toFixed(1) + 'x';
+  sp.addEventListener('input', function () {
+    cfg.ring.speed = +sp.value;
+    $('o-ring-speed').textContent = (+sp.value).toFixed(1) + 'x';
+    changed();
+  });
+
+  /* ---------- 悄悄话挂件 ---------- */
+  function renderOrn() {
+    var list = $('ornList');
+    list.innerHTML = '';
+    cfg.ornaments.forEach(function (o, i) {
+      var row = document.createElement('div');
+      row.className = 'orn-item';
+      row.innerHTML = '<div class="orn-head"><span>挂件 ' + (i + 1) + '</span><button type="button" class="btn-link js-del">删除</button></div><textarea rows="2" maxlength="200" placeholder="点开树身挂件后显示的悄悄话"></textarea>';
+      var ta = row.querySelector('textarea');
+      ta.value = o.text || '';
+      ta.addEventListener('input', function () { o.text = ta.value; changed(); });
+      var del = row.querySelector('.js-del');
+      del.disabled = cfg.ornaments.length <= 1;
+      del.addEventListener('click', function () {
+        if (cfg.ornaments.length <= 1) return;
+        cfg.ornaments.splice(i, 1);
+        renderOrn(); changed();
+      });
+      list.appendChild(row);
+    });
+    $('ornCount').textContent = cfg.ornaments.length + ' / 6';
+    $('ornAdd').disabled = cfg.ornaments.length >= 6;
+  }
+  $('ornAdd').addEventListener('click', function () {
+    if (cfg.ornaments.length >= 6) return;
+    cfg.ornaments.push({ text: '', photo: '' });
+    renderOrn(); changed();
+  });
+
+  /* ---------- 手机端 Tab 切换 ---------- */
+  $('mTabs').addEventListener('click', function (e) {
+    var btn = e.target.closest('.m-tab');
+    if (!btn) return;
+    var tab = btn.getAttribute('data-tab');
+    document.querySelectorAll('.m-tab').forEach(function (b) { b.classList.toggle('active', b === btn); });
+    document.querySelectorAll('.card[data-sec]').forEach(function (c) { c.classList.toggle('m-show', c.getAttribute('data-sec') === tab); });
+  });
+
+  /* ---------- 交互按钮 ---------- */
+  function doReplay() { if (previewInst) previewInst.replay(); }
+  $('btnReplayDesk').addEventListener('click', doReplay);
+  $('btnReplayMob').addEventListener('click', doReplay);
+  $('btnFullDesk').addEventListener('click', function () { enterViewer(cfg, true); });
+  $('btnFullMob').addEventListener('click', function () { enterViewer(cfg, true); });
+  $('btnBackDiy').addEventListener('click', function () { enterDiy(); });
+  $('btnMakeOwn').addEventListener('click', function () {
+    try { history.replaceState(null, '', window.location.href.split('#')[0]); } catch (e) { window.location.hash = ''; }
+    enterDiy();
+  });
+
+  /* ---------- 一键生成并复制分享链接 ---------- */
+  var lastShareUrl = '';
+  $('btnShare').addEventListener('click', function () {
+    XS.share.buildUrl(cfg).then(function (url) {
+      lastShareUrl = url;
+      $('shareUrlBox').value = url;
+      return XS.share.copyText(url);
+    }).then(function (copied) {
+      $('shareTitle').textContent = copied ? '专属分享链接已复制 🎄' : '专属分享链接已生成 🎄';
+      $('shareSub').innerHTML = (window.location.protocol === 'file:')
+        ? '当前为本地预览，部署上线后将此链接发到微信/QQ，<br>对方点开即可全屏欣赏并听八音盒音乐！'
+        : '直接粘贴到微信、QQ 或朋友圈发送，<br>对方点开就能看到你的专属圣诞树和祝福！';
+      $('shareMask').classList.add('open');
+    });
+  });
+  $('btnCopyAgain').addEventListener('click', function () {
+    XS.share.copyText(lastShareUrl).then(function (ok) {
+      $('btnCopyAgain').textContent = ok ? '已复制 ✓' : '请长按上方复制';
+      setTimeout(function () { $('btnCopyAgain').textContent = '复制链接'; }, 1800);
+    });
+  });
+  $('btnPreviewShared').addEventListener('click', function () {
+    $('shareMask').classList.remove('open');
+    if (lastShareUrl) {
+      var hash = '#' + lastShareUrl.split('#')[1];
+      XS.share.parseHash(hash).then(function (decoded) {
+        if (decoded) enterViewer(decoded, true);
+      });
+    }
+  });
+  $('btnCloseShare').addEventListener('click', function () { $('shareMask').classList.remove('open'); });
+  $('shareMask').addEventListener('click', function (e) { if (e.target === $('shareMask')) $('shareMask').classList.remove('open'); });
+
+  /* ---------- 启动路由：带 #x= 直接全屏观赏，否则进入 DIY ---------- */
+  renderThemes();
+  renderOrn();
+
+  function route() {
+    XS.share.parseHash(window.location.hash).then(function (sharedCfg) {
+      if (sharedCfg) enterViewer(sharedCfg, false);
+      else enterDiy();
+    });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

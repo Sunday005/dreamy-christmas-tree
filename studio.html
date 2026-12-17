@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>梦幻圣诞树定制工作台</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:#F5F6F8;color:#1F2329;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;overflow:hidden}
+  .app{display:flex;height:100vh}
+  .side{width:420px;flex:none;display:flex;flex-direction:column;border-right:1px solid #E6E8EB;background:#F5F6F8;min-height:0}
+  .side-head{padding:18px 20px 12px}
+  .side-head h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.5px}
+  .side-head p{margin:2px 0 0;font-size:12px;color:#8F959E}
+  .side-scroll{flex:1;overflow-y:auto;padding:0 20px 16px;min-height:0}
+  .card{background:#fff;border:1px solid #E8EAED;border-radius:12px;padding:16px;margin-bottom:12px}
+  .card h3{margin:0 0 12px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+  .card h3 small{font-weight:400;color:#8F959E;font-size:12px}
+  .field{margin-bottom:12px}
+  .field:last-child{margin-bottom:0}
+  .field>label{display:block;font-size:12px;color:#646A73;margin-bottom:5px}
+  .row2{display:flex;gap:10px}
+  .row2 .field{flex:1;min-width:0}
+  input[type=text],textarea{width:100%;border:1px solid #E1E4E8;border-radius:8px;padding:8px 10px;font:inherit;color:inherit;background:#fff;outline:none;transition:border-color .2s,box-shadow .2s;resize:vertical}
+  input[type=text]:focus,textarea:focus{border-color:#9AA4B2;box-shadow:0 0 0 3px rgba(31,35,41,.05)}
+  textarea{line-height:1.6}
+  .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .theme{border:1px solid #E6E8EB;border-radius:10px;padding:7px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .2s,box-shadow .2s}
+  .theme:hover{border-color:#C9CDD4}
+  .theme .sw{height:46px;border-radius:6px;margin-bottom:6px}
+  .theme .nm{font-size:12px;font-weight:600;white-space:nowrap}
+  .theme .tg{font-size:11px;color:#8F959E}
+  .theme.active{border-color:#1F2329;box-shadow:0 0 0 1px #1F2329}
+  .theme[disabled]{cursor:not-allowed;opacity:.5}
+  .theme[disabled]:hover{border-color:#E6E8EB}
+  .switch-row{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+  .switch{position:relative;width:36px;height:20px;flex:none}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+  .switch span{position:absolute;inset:0;background:#DADDE1;border-radius:20px;transition:background .2s}
+  .switch span:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);transition:transform .2s}
+  .switch input:checked+span{background:#1F2329}
+  .switch input:checked+span:after{transform:translateX(16px)}
+  .range-row{display:flex;align-items:center;gap:10px}
+  .range-row input{flex:1;accent-color:#1F2329}
+  .range-row output{width:38px;text-align:right;font-size:12px;color:#646A73;font-variant-numeric:tabular-nums}
+  .orn{border:1px solid #EEF0F2;border-radius:10px;padding:10px;margin-bottom:10px;background:#FAFBFC}
+  .orn-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#646A73;margin-bottom:6px}
+  .orn-photo{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .thumb{width:40px;height:40px;border-radius:6px;border:1px solid #E1E4E8;background:#F0F1F3 center/cover no-repeat;flex:none}
+  .thumb.empty{background-image:none}
+  .muted{font-size:11px;color:#A0A6AE}
+  .btn{height:34px;border-radius:8px;border:1px solid #DADDE1;background:#fff;padding:0 12px;cursor:pointer;font:inherit;font-size:13px;color:#1F2329;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .2s,border-color .2s;white-space:nowrap}
+  .btn:hover{background:#F7F8FA;border-color:#C9CDD4}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn-sm{height:28px;padding:0 10px;font-size:12px}
+  .btn-link{border:none;background:none;color:#8F959E;font-size:12px;cursor:pointer;padding:0}
+  .btn-link:hover{color:#D54941}
+  .btn-link[disabled]{opacity:.35;cursor:not-allowed;color:#8F959E}
+  .btn-block{width:100%}
+  .bar{flex:none;padding:12px 20px 14px;background:#fff;border-top:1px solid #E6E8EB}
+  .bar-row{display:flex;gap:10px}
+  .bar .btn{height:42px}
+  .btn-primary{flex:1;background:#1F2329;border-color:#1F2329;color:#fff;font-weight:500}
+  .btn-primary:hover{background:#373C43;border-color:#373C43}
+  .bar-tip{margin-top:6px;font-size:11px;color:#A0A6AE;text-align:right;min-height:16px}
+  .stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden}
+  .stage-label{position:absolute;left:24px;top:18px;font-size:12px;color:#8F959E}
+  .stage-label b{color:#1F2329;font-weight:600;margin-right:6px}
+  .phone{position:relative;border-radius:40px;background:#111215;padding:10px;box-shadow:0 30px 70px rgba(20,24,40,.16),0 2px 6px rgba(20,24,40,.08)}
+  .screen{position:relative;width:100%;height:100%;border-radius:31px;overflow:hidden;background:#05040f;transform:translateZ(0)}
+  .err{padding:30px;color:#D54941}
+  @media (max-width:860px){
+    body{overflow:auto}
+    .app{flex-direction:column;height:auto}
+    .side{width:100%;border-right:none}
+    .side-scroll{overflow:visible}
+    .stage{height:100vh}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="side-head">
+      <h1>梦幻圣诞树定制工作台</h1>
+      <p>改完右侧即刻同步 · 所有内容本地处理，不上传任何服务器</p>
+    </div>
+    <div class="side-scroll">
+      <section class="card">
+        <h3>风格选择 <small id="themeName"></small></h3>
+        <div class="themes" id="themes"></div>
+      </section>
+
+      <section class="card">
+        <h3>礼盒主祝福</h3>
+        <div class="field"><label>贺卡标题</label><input type="text" id="f-title" maxlength="30"></div>
+        <div class="row2">
+          <div class="field"><label>收件人（To）</label><input type="text" id="f-to" maxlength="20"></div>
+          <div class="field"><label>送礼人（From）</label><input type="text" id="f-from" maxlength="20"></div>
+        </div>
+        <div class="field"><label>祝福正文（支持换行）</label><textarea id="f-message" rows="6" maxlength="600"></textarea></div>
+        <div class="field switch-row"><span>首次拆礼盒时自动播放八音盒音乐</span><label class="switch"><input type="checkbox" id="f-music"><span></span></label></div>
+      </section>
+
+      <section class="card">
+        <h3>环绕祝福语</h3>
+        <div class="field switch-row"><span>开启环绕流光文字</span><label class="switch"><input type="checkbox" id="f-ring-on"><span></span></label></div>
+        <div class="field"><label>环绕短句（建议 8～24 字）</label><input type="text" id="f-ring-text" maxlength="40"></div>
+        <div class="field"><label>公转速度</label><div class="range-row"><input type="range" id="f-ring-speed" min="0.2" max="2.5" step="0.1"><output id="o-ring-speed"></output></div></div>
+      </section>
+
+      <section class="card">
+        <h3>树身挂件管理 <small id="ornCount"></small></h3>
+        <div id="ornList"></div>
+        <button type="button" class="btn btn-block" id="ornAdd">＋ 新增挂件</button>
+      </section>
+    </div>
+    <div class="bar">
+      <div class="bar-row">
+        <button type="button" class="btn" id="btnReplay">重播入场动画</button>
+        <button type="button" class="btn btn-primary" id="btnExport">导出客户专属 HTML</button>
+      </div>
+      <div class="bar-tip" id="exportTip">预估大小计算中…</div>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <div class="stage-label"><b>实时预览</b>与导出文件使用同一渲染引擎，可直接点击礼盒、挂件与空白处测试</div>
+    <div class="phone" id="phone"><div class="screen" id="screen"></div></div>
+  </main>
+</div>
+
+<script src="core/audio.js" charset="utf-8"></script>
+<script src="core/runtime.js?v=p4" charset="utf-8"></script>
+<script src="core/exporter.js" charset="utf-8"></script>
+<script src="themes/theme01_snowglobe.js" charset="utf-8"></script>
+<script src="themes/theme02_cloud.js" charset="utf-8"></script>
+<script src="themes/theme03_candle.js" charset="utf-8"></script>
+<script src="themes/theme04_aurora.js?v=p4" charset="utf-8"></script>
+<script src="themes/theme05_frost.js?v=p4" charset="utf-8"></script>
+<script src="themes/theme06_starorbit.js?v=p4" charset="utf-8"></script>
+<script>
+(function () {
+  'use strict';
+  var XS = window.XmasStudio || {};
+  var STORE = 'xmas-studio-config-v1';
+  var THEMES = [
+    { id: 'theme01', no: '01', name: '水晶雪球', tag: '萌系梦幻', sw: 'linear-gradient(160deg,#cbb8f0,#f6c7da 70%,#fbe3d2)' },
+    { id: 'theme02', no: '02', name: '悬浮云朵', tag: '萌系梦幻', sw: 'linear-gradient(160deg,#b9a8ec,#f2c4dc 60%,#ffd9c7)' },
+    { id: 'theme03', no: '03', name: '暖冬烛光', tag: '萌系梦幻', sw: 'linear-gradient(160deg,#1d2350,#3b3470 60%,#c79a5e)' },
+    { id: 'theme04', no: '04', name: '极光星尘', tag: '空灵光效', sw: 'linear-gradient(150deg,#03141c,#14b88a 52%,#ff48a6 115%)' },
+    { id: 'theme05', no: '05', name: '雾凇冰羽', tag: '空灵光效', sw: 'linear-gradient(150deg,#050e28,#2258a8 52%,#ffab4c 115%)' },
+    { id: 'theme06', no: '06', name: '星轨祈愿', tag: '空灵光效', sw: 'linear-gradient(150deg,#120422,#6e1e5a 50%,#ffcc58 115%)' }
+  ];
+  var DEFAULT = {
+    themeId: 'theme04',
+    title: '圣诞快乐',
+    to: '亲爱的你',
+    from: '一直在你身边的我',
+    message: '愿今年的第一场雪，\n落在你最温柔的眉梢；\n愿所有的星光与好运，\n都悄悄奔向你。\n\n圣诞快乐，岁岁欢愉。',
+    music: true,
+    ring: { enabled: true, text: 'Merry Christmas · 愿你岁岁常欢愉', speed: 1 },
+    ornaments: [
+      { text: '今年最幸运的事，就是遇见你。', photo: '' },
+      { text: '你笑起来的样子，比星星还亮。', photo: '' },
+      { text: '新的一年，也请多多指教呀。', photo: '' }
+    ]
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function available(id) { return typeof XS[XS.exporter ? XS.exporter.factoryName(id) : ''] === 'function'; }
+
+  if (!XS.createRuntime || !XS.createAudio || !XS.exporter) {
+    $('screen').innerHTML = '<div class="err">核心脚本加载失败，请确认 core/ 目录完整。</div>';
+    return;
+  }
+
+  /* ---------- 配置读写 ---------- */
+  var cfg;
+  try { cfg = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { cfg = null; }
+  if (!cfg || typeof cfg !== 'object') cfg = JSON.parse(JSON.stringify(DEFAULT));
+  cfg.ring = cfg.ring || JSON.parse(JSON.stringify(DEFAULT.ring));
+  if (!Array.isArray(cfg.ornaments) || !cfg.ornaments.length) cfg.ornaments = JSON.parse(JSON.stringify(DEFAULT.ornaments));
+  if (!available(cfg.themeId)) cfg.themeId = 'theme04';
+
+  var saveTimer = 0, sizeTimer = 0, storeWarned = false;
+  function persist() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try { localStorage.setItem(STORE, JSON.stringify(cfg)); }
+      catch (e) {
+        if (!storeWarned) { storeWarned = true; if (window.console) console.warn('本地暂存空间不足，照片不会被自动保存（不影响导出）'); }
+      }
+    }, 300);
+  }
+  function fmtSize(b) { return b > 1024 * 1024 ? (b / 1024 / 1024).toFixed(2) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function updateSize() {
+    clearTimeout(sizeTimer);
+    sizeTimer = setTimeout(function () {
+      try {
+        var s = XS.exporter.size(cfg);
+        $('btnExport').textContent = '导出客户专属 HTML · 约 ' + fmtSize(s);
+        $('exportTip').textContent = '文件名：' + XS.exporter.fileName(cfg);
+      } catch (e) {
+        $('exportTip').textContent = e.message;
+      }
+    }, 250);
+  }
+  function changed() {
+    if (inst) inst.setConfig(cfg);
+    persist();
+    updateSize();
+  }
+
+  /* ---------- 预览 ---------- */
+  var audio = XS.createAudio();
+  var runtime = XS.createRuntime();
+  var inst = null;
+  function mountPreview() {
+    if (inst) { inst.destroy(); inst = null; }
+    var fn = XS[XS.exporter.factoryName(cfg.themeId)];
+    if (typeof fn !== 'function') return;
+    inst = runtime.mount($('screen'), fn(), cfg, audio, {});
+  }
+  function fitPhone() {
+    var st = $('stage'), ph = $('phone');
+    var availH = st.clientHeight - 90, availW = st.clientWidth - 60;
+    var h = Math.min(availH, 880), w = h * 9 / 16;
+    if (w > availW) { w = availW; h = w * 16 / 9; }
+    h = Math.max(320, h); w = h * 9 / 16;
+    ph.style.width = Math.round(w) + 'px';
+    ph.style.height = Math.round(h) + 'px';
+  }
+  window.addEventListener('resize', fitPhone);
+
+  /* ---------- 风格选择 ---------- */
+  function renderThemes() {
+    var box = $('themes');
+    box.innerHTML = '';
+    THEMES.forEach(function (th) {
+      var ok = available(th.id);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'theme' + (th.id === cfg.themeId ? ' active' : '');
+      b.disabled = !ok;
+      b.innerHTML = '<div class="sw" style="background:' + th.sw + '"></div><div class="nm">' + th.no + ' ' + th.name + '</div><div class="tg">' + (ok ? th.tag : '制作中') + '</div>';
+      b.addEventListener('click', function () {
+        if (!ok || cfg.themeId === th.id) return;
+        cfg.themeId = th.id;
+        renderThemes();
+        mountPreview();
+        persist(); updateSize();
+      });
+      box.appendChild(b);
+      if (th.id === cfg.themeId) $('themeName').textContent = th.no + ' ' + th.name;
+    });
+  }
+
+  /* ---------- 文本字段 ---------- */
+  function bindText(id, getter, setter) {
+    var elx = $(id);
+    elx.value = getter();
+    elx.addEventListener('input', function () { setter(elx.value); changed(); });
+  }
+  bindText('f-title', function () { return cfg.title || ''; }, function (v) { cfg.title = v; });
+  bindText('f-to', function () { return cfg.to || ''; }, function (v) { cfg.to = v; });
+  bindText('f-from', function () { return cfg.from || ''; }, function (v) { cfg.from = v; });
+  bindText('f-message', function () { return cfg.message || ''; }, function (v) { cfg.message = v; });
+  bindText('f-ring-text', function () { return cfg.ring.text || ''; }, function (v) { cfg.ring.text = v; });
+  $('f-music').checked = !!cfg.music;
+  $('f-music').addEventListener('change', function () { cfg.music = this.checked; changed(); });
+  $('f-ring-on').checked = !!cfg.ring.enabled;
+  $('f-ring-on').addEventListener('change', function () { cfg.ring.enabled = this.checked; changed(); });
+  var sp = $('f-ring-speed');
+  sp.value = cfg.ring.speed == null ? 1 : cfg.ring.speed;
+  $('o-ring-speed').textContent = (+sp.value).toFixed(1) + 'x';
+  sp.addEventListener('input', function () { cfg.ring.speed = +sp.value; $('o-ring-speed').textContent = (+sp.value).toFixed(1) + 'x'; changed(); });
+
+  /* ---------- 挂件管理 ---------- */
+  function compressImage(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var maxSide = 720, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        var k = Math.min(1, maxSide / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * k));
+        c.height = Math.max(1, Math.round(h * k));
+        var g = c.getContext('2d');
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = function () { alert('图片读取失败，请换一张 JPG / PNG 图片'); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+  function renderOrn() {
+    var list = $('ornList');
+    list.innerHTML = '';
+    cfg.ornaments.forEach(function (o, i) {
+      var row = document.createElement('div');
+      row.className = 'orn';
+      row.innerHTML =
+        '<div class="orn-head"><span>挂件 ' + (i + 1) + '</span><button type="button" class="btn-link js-del">删除</button></div>' +
+        '<textarea rows="2" maxlength="200" placeholder="点开挂件后显示的悄悄话"></textarea>' +
+        '<div class="orn-photo"><div class="thumb"></div>' +
+        '<label class="btn btn-sm">上传照片<input type="file" accept="image/*" style="display:none"></label>' +
+        '<button type="button" class="btn btn-sm js-clr">清除</button><span class="muted js-info"></span></div>';
+      var ta = row.querySelector('textarea');
+      ta.value = o.text || '';
+      ta.addEventListener('input', function () { o.text = ta.value; changed(); });
+      var del = row.querySelector('.js-del');
+      del.disabled = cfg.ornaments.length <= 1;
+      del.addEventListener('click', function () {
+        if (cfg.ornaments.length <= 1) return;
+        cfg.ornaments.splice(i, 1);
+        renderOrn(); changed();
+      });
+      var thumb = row.querySelector('.thumb'), clr = row.querySelector('.js-clr'), info = row.querySelector('.js-info');
+      if (o.photo) {
+        thumb.style.backgroundImage = 'url("' + o.photo + '")';
+        info.textContent = '约 ' + fmtSize(Math.round(o.photo.length * 0.75));
+      } else {
+        thumb.className = 'thumb empty';
+        clr.style.display = 'none';
+        info.textContent = '可选，仅在点开卡片中显示';
+      }
+      clr.addEventListener('click', function () { o.photo = ''; renderOrn(); changed(); });
+      var file = row.querySelector('input[type=file]');
+      file.addEventListener('change', function () {
+        var f = file.files && file.files[0];
+        if (!f) return;
+        info.textContent = '处理中…';
+        compressImage(f, function (data) { o.photo = data; renderOrn(); changed(); });
+        file.value = '';
+      });
+      list.appendChild(row);
+    });
+    $('ornCount').textContent = cfg.ornaments.length + ' / 6';
+    $('ornAdd').disabled = cfg.ornaments.length >= 6;
+  }
+  $('ornAdd').addEventListener('click', function () {
+    if (cfg.ornaments.length >= 6) return;
+    cfg.ornaments.push({ text: '', photo: '' });
+    renderOrn(); changed();
+  });
+
+  /* ---------- 底部操作 ---------- */
+  $('btnReplay').addEventListener('click', function () { if (inst) inst.replay(); });
+  $('btnExport').addEventListener('click', function () {
+    try {
+      var name = XS.exporter.download(cfg);
+      $('exportTip').textContent = '已导出：' + (name || XS.exporter.fileName(cfg));
+    } catch (e) {
+      alert('导出失败：' + e.message);
+    }
+  });
+
+  renderThemes();
+  renderOrn();
+  fitPhone();
+  mountPreview();
+  updateSize();
+})();
+</script>
+</body>
+</html>
