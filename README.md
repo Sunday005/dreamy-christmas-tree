@@ -34,7 +34,7 @@
 
 部署开启 GitHub Pages 后，可直接通过以下链接在线 DIY 并分享：
 
-> 👉 `https://<你的GitHub用户名>.github.io/<你的仓库名>/`  
+https://sunday005.github.io/dreamy-christmas-tree/
 > *(上传后在仓库 Settings → Pages 中开启，即可替换成你的专属体验链接)*
 
 ## 📂 目录结构
